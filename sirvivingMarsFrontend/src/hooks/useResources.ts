@@ -39,6 +39,7 @@ export function useResourceAlerts() {
     queryKey: ['resources', 'alerts'],
     queryFn: () => USE_MOCK_DATA ? Promise.resolve(mockAlerts) : resourceApi.getAlerts(),
     refetchInterval: 30000,
+    initialData: [],
   });
 }
 
@@ -49,6 +50,7 @@ export function useResourceHistory(resourceId: string, limit: number = 60) {
       ? Promise.resolve(generateMockHistory(resourceId)) 
       : resourceApi.getHistory(resourceId, limit),
     enabled: !!resourceId,
+    initialData: [],
   });
 }
 
@@ -68,14 +70,41 @@ export function useUpdateQuantity() {
   return useMutation({
     mutationFn: ({ id, quantity }: { id: string; quantity: number }) =>
       resourceApi.updateQuantity(id, quantity),
+    onMutate: async ({ id, quantity }) => {
+      // Cancelar queries en curso
+      await queryClient.cancelQueries({ queryKey: ['resources'] });
+      
+      // Snapshot del valor previo
+      const previousResources = queryClient.getQueryData(['resources']);
+      
+      // Actualización optimista
+      queryClient.setQueryData(['resources'], (old: any) => {
+        if (!Array.isArray(old)) return old;
+        return old.map((resource: any) => 
+          resource.id === id 
+            ? { ...resource, quantity }
+            : resource
+        );
+      });
+      
+      return { previousResources };
+    },
     onSuccess: () => {
+      // Invalidar para obtener datos frescos del servidor
       queryClient.invalidateQueries({ queryKey: ['resources'] });
+      queryClient.invalidateQueries({ queryKey: ['resources', 'alerts'] });
+      
       toast({
         title: 'Recurso actualizado',
         description: 'La cantidad ha sido actualizada correctamente.',
       });
     },
-    onError: (error: Error) => {
+    onError: (error: Error, variables, context: any) => {
+      // Revertir en caso de error
+      if (context?.previousResources) {
+        queryClient.setQueryData(['resources'], context.previousResources);
+      }
+      
       toast({
         title: 'Error',
         description: error.message,

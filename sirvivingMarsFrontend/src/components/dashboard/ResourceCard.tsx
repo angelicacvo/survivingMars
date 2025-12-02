@@ -73,7 +73,7 @@ export function ResourceCard({ resource, onUpdate, onShowChart }: ResourceCardPr
             <div>
               <h3 className="font-semibold text-foreground">{resource.name}</h3>
               <p className="text-xs text-muted-foreground capitalize">
-                {resource.category.replace('_', ' ')}
+                {resource.category?.replace('_', ' ') || 'Sin categoría'}
               </p>
             </div>
           </div>

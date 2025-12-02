@@ -13,7 +13,8 @@ export function AlertBanner({ alerts }: AlertBannerProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
-  if (alerts.length === 0) return null;
+  // Validar que alerts sea un array
+  if (!Array.isArray(alerts) || alerts.length === 0) return null;
 
   return (
     <div className="bg-destructive/10 border border-destructive/30 rounded-lg mb-6 overflow-hidden animate-fade-in">
@@ -30,7 +31,7 @@ export function AlertBanner({ alerts }: AlertBannerProps) {
             <span className="font-semibold text-destructive">
               ¡Alerta! Recursos Críticos
             </span>
-            <Badge variant="destructive" className="ml-2">
+            <Badge className="ml-2 bg-destructive text-destructive-foreground">
               {alerts.length}
             </Badge>
           </div>

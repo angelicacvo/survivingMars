@@ -51,18 +51,24 @@ function ResourceStatItem({ resource }: { resource: Resource }) {
         <div className="space-y-1 text-xs text-muted-foreground">
           <div className="flex justify-between">
             <span>Promedio 24h:</span>
-            <span className="text-foreground">{Math.round(stats.average24h).toLocaleString()}</span>
+            <span className="text-foreground">
+              {stats.average24h != null ? Math.round(stats.average24h).toLocaleString() : 'N/A'}
+            </span>
           </div>
           <div className="flex justify-between">
             <span>Mín/Máx:</span>
             <span className="text-foreground">
-              {stats.min24h.toLocaleString()} / {stats.max24h.toLocaleString()}
+              {stats.min24h != null && stats.max24h != null 
+                ? `${stats.min24h.toLocaleString()} / ${stats.max24h.toLocaleString()}` 
+                : 'N/A'}
             </span>
           </div>
           <div className="flex justify-between">
             <span>Cambio:</span>
             <span className={cn("font-medium", getTrendColor())}>
-              {stats.percentageChange > 0 ? '+' : ''}{stats.percentageChange.toFixed(1)}%
+              {stats.percentageChange != null 
+                ? `${stats.percentageChange > 0 ? '+' : ''}${stats.percentageChange.toFixed(1)}%` 
+                : 'N/A'}
             </span>
           </div>
         </div>

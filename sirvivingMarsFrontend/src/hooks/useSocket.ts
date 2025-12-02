@@ -6,6 +6,22 @@ import { mockResources } from '@/data/mockResources';
 
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true';
 
+// Función para transformar los datos del backend al formato del frontend
+const transformBackendResource = (backendResource: any): Resource => {
+  return {
+    id: String(backendResource.id),
+    name: backendResource.resourceData?.name || 'Unknown',
+    category: backendResource.resourceData?.category || 'oxygen',
+    quantity: backendResource.quantity || 0,
+    unit: backendResource.unit || 'units',
+    minLevel: backendResource.minimumLevel || 0,
+    criticalLevel: backendResource.criticalLevel || 0,
+    maxLevel: backendResource.maximumLevel || 100,
+    status: backendResource.status || 'normal',
+    lastUpdated: backendResource.updatedAt || new Date().toISOString(),
+  };
+};
+
 interface UseSocketReturn {
   resources: Resource[];
   isConnected: boolean;
@@ -35,13 +51,24 @@ export function useSocket(): UseSocketReturn {
     console.log('Welcome message:', data.message);
   }, []);
 
-  const handleInitialData = useCallback((data: WebSocketMessage) => {
-    setResources(data.resources);
+  const handleInitialData = useCallback((data: any) => {
+    console.log('Initial data received:', data);
+    console.log('Number of resources:', data.resources?.length);
+    if (data.resources?.length > 0) {
+      console.log('First resource sample:', data.resources[0]);
+    }
+    const transformedResources = data.resources.map(transformBackendResource);
+    console.log('Transformed resources:', transformedResources);
+    setResources(transformedResources);
     setLastUpdate(new Date(data.timestamp));
   }, []);
 
-  const handleUpdate = useCallback((data: WebSocketMessage) => {
-    setResources(data.resources);
+  const handleUpdate = useCallback((data: any) => {
+    console.log('Update received:', data);
+    console.log('Number of resources in update:', data.resources?.length);
+    const transformedResources = data.resources.map(transformBackendResource);
+    console.log('Resources updated in real-time');
+    setResources(transformedResources);
     setLastUpdate(new Date(data.timestamp));
   }, []);
 

@@ -17,7 +17,7 @@ export function ResourceChart({ resource, open, onClose }: ResourceChartProps) {
   const { data: history, isLoading } = useResourceHistory(resource?.id || '', 60);
 
   const chartData = useMemo(() => {
-    if (!history) return [];
+    if (!history || !Array.isArray(history)) return [];
     return history.map((h) => ({
       time: format(new Date(h.timestamp), 'HH:mm'),
       quantity: h.quantity,
